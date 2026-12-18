@@ -25,6 +25,25 @@ jobs:
           java-version: "21"
           cache: gradle
 
+      - name: Probe repositories
+        run: |
+          results=""
+          for u in \
+            "https://repo.kyngs.xyz/" \
+            "https://repo.kyngs.xyz/gradle-plugins/libby-gradle-plugin/plugin/1.2.1/plugin-1.2.1.pom" \
+            "https://repo.kyngs.xyz/gradle-plugins/xyz/kyngs/libby/plugin/xyz.kyngs.libby.plugin.gradle.plugin/1.2.1/xyz.kyngs.libby.plugin.gradle.plugin-1.2.1.pom" \
+            "https://repo.kyngs.xyz/public/xyz/kyngs/libby/libby-bukkit/1.6.0/libby-bukkit-1.6.0.pom" \
+            "https://repo.kyngs.xyz/public/xyz/kyngs/libby/libby-bungee/1.6.0/libby-bungee-1.6.0.pom" \
+            "https://repo.kyngs.xyz/public/xyz/kyngs/libby/libby-velocity/1.6.0/libby-velocity-1.6.0.pom" \
+            "https://plugins.gradle.org/m2/libby-gradle-plugin/plugin/1.2.1/plugin-1.2.1.pom" \
+            "https://jitpack.io/api/builds/com.github.kyngs/libby-gradle-plugin" \
+            "https://jitpack.io/com/github/kyngs/libby-gradle-plugin/1.2.1/libby-gradle-plugin-1.2.1.pom"; do
+            out=$(curl -sS -o /dev/null -w "%{http_code} %{url_effective}" -L --max-time 20 "$u" 2>&1) || out="CURL_FAIL $out"
+            results="$results
+$out  <= $u"
+          done
+          echo "::notice title=Repo probe::${results//$'\n'/%0A}"
+
       - name: Build with Gradle
         run: |
           if ! ./gradlew licenseCheck shadowJar javadocJar --no-daemon --console=plain > build.log 2>&1; then
