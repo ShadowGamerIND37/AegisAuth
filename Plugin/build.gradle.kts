@@ -39,7 +39,7 @@ mcupload {
         }
         github {
             token = System.getenv("GITHUB_TOKEN")
-            repository = "kyngs/LibreLogin"
+            repository = "ShadowGamerIND37/AegisAuth"
         }
         discord {
             webhookUrl = System.getenv("DISCORD_WEBHOOK_URL")
@@ -75,7 +75,7 @@ blossom {
 }
 
 tasks.withType<ShadowJar> {
-    archiveFileName.set("LibreLogin.jar")
+    archiveFileName.set("AegisAuth.jar")
 
     dependencies {
         exclude(dependency("org.slf4j:.*:.*"))
@@ -84,20 +84,20 @@ tasks.withType<ShadowJar> {
         exclude(dependency("com.google.protobuf:.*:.*"))
     }
 
-    relocate("co.aikar.acf", "xyz.kyngs.librelogin.lib.acf")
-    relocate("com.github.benmanes.caffeine", "xyz.kyngs.librelogin.lib.caffeine")
-    relocate("com.typesafe.config", "xyz.kyngs.librelogin.lib.hocon")
-    relocate("com.zaxxer.hikari", "xyz.kyngs.librelogin.lib.hikari")
-    relocate("org.mariadb", "xyz.kyngs.librelogin.lib.mariadb")
-    relocate("org.bstats", "xyz.kyngs.librelogin.lib.metrics")
-    relocate("org.intellij", "xyz.kyngs.librelogin.lib.intellij")
-    relocate("org.jetbrains", "xyz.kyngs.librelogin.lib.jetbrains")
-    relocate("io.leangen.geantyref", "xyz.kyngs.librelogin.lib.reflect")
-    relocate("org.spongepowered.configurate", "xyz.kyngs.librelogin.lib.configurate")
-    relocate("net.byteflux.libby", "xyz.kyngs.librelogin.lib.libby")
-    relocate("org.postgresql", "xyz.kyngs.librelogin.lib.postgresql")
-    relocate("com.github.retrooper.packetevents", "xyz.kyngs.librelogin.lib.packetevents.api")
-    relocate("io.github.retrooper.packetevents", "xyz.kyngs.librelogin.lib.packetevents.platform")
+    relocate("co.aikar.acf", "xyz.kyngs.aegisauth.lib.acf")
+    relocate("com.github.benmanes.caffeine", "xyz.kyngs.aegisauth.lib.caffeine")
+    relocate("com.typesafe.config", "xyz.kyngs.aegisauth.lib.hocon")
+    relocate("com.zaxxer.hikari", "xyz.kyngs.aegisauth.lib.hikari")
+    relocate("org.mariadb", "xyz.kyngs.aegisauth.lib.mariadb")
+    relocate("org.bstats", "xyz.kyngs.aegisauth.lib.metrics")
+    relocate("org.intellij", "xyz.kyngs.aegisauth.lib.intellij")
+    relocate("org.jetbrains", "xyz.kyngs.aegisauth.lib.jetbrains")
+    relocate("io.leangen.geantyref", "xyz.kyngs.aegisauth.lib.reflect")
+    relocate("org.spongepowered.configurate", "xyz.kyngs.aegisauth.lib.configurate")
+    relocate("net.byteflux.libby", "xyz.kyngs.aegisauth.lib.libby")
+    relocate("org.postgresql", "xyz.kyngs.aegisauth.lib.postgresql")
+    relocate("com.github.retrooper.packetevents", "xyz.kyngs.aegisauth.lib.packetevents.api")
+    relocate("io.github.retrooper.packetevents", "xyz.kyngs.aegisauth.lib.packetevents.platform")
 }
 
 java {
