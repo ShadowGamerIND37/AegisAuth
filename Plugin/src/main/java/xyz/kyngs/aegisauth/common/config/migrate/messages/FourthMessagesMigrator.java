@@ -7,6 +7,7 @@
 package xyz.kyngs.aegisauth.common.config.migrate.messages;
 
 import org.spongepowered.configurate.CommentedConfigurationNode;
+import org.spongepowered.configurate.serialize.SerializationException;
 import xyz.kyngs.aegisauth.api.Logger;
 import xyz.kyngs.aegisauth.common.config.ConfigurateHelper;
 import xyz.kyngs.aegisauth.common.config.migrate.ConfigurationMigrator;
@@ -18,24 +19,28 @@ public class FourthMessagesMigrator implements ConfigurationMigrator {
     }
 
     private void replaceBrand(CommentedConfigurationNode node) {
-        if (node.isMap()) {
-            node.childrenMap().forEach((key, child) -> replaceBrand(child));
-        } else if (node.isList()) {
-            var list = node.getList(String.class);
+        try {
+            if (node.isMap()) {
+                node.childrenMap().forEach((key, child) -> replaceBrand(child));
+            } else if (node.isList()) {
+                var list = node.getList(String.class);
 
-            if (list == null) return;
+                if (list == null) return;
 
-            var replaced = list.stream().map(this::replace).toList();
+                var replaced = list.stream().map(this::replace).toList();
 
-            if (!replaced.equals(list)) node.set(replaced);
-        } else {
-            var value = node.getString();
+                if (!replaced.equals(list)) node.set(replaced);
+            } else {
+                var value = node.getString();
 
-            if (value == null) return;
+                if (value == null) return;
 
-            var replaced = replace(value);
+                var replaced = replace(value);
 
-            if (!replaced.equals(value)) node.set(replaced);
+                if (!replaced.equals(value)) node.set(replaced);
+            }
+        } catch (SerializationException ignored) {
+            // Skip values that can't be serialized or deserialized
         }
     }
 
