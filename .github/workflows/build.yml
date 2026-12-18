@@ -16,17 +16,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
           cache: gradle
 
       - name: Build with Gradle
-        run: ./gradlew licenseCheck shadowJar javadocJar --no-daemon
+        run: |
+          if ! ./gradlew licenseCheck shadowJar javadocJar --no-daemon --console=plain > build.log 2>&1; then
+            {
+              echo "### Gradle build failed"
+              echo '```'
+              tail -n 200 build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            tail -n 60 build.log
+            exit 1
+          fi
+          tail -n 20 build.log
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
