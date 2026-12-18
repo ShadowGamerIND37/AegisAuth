@@ -64,5 +64,5 @@ jobs:
           if gh release view "$version" >/dev/null 2>&1; then
             gh release upload "$version" Plugin/build/libs/AegisAuth.jar --clobber
           else
-            gh release create "$version" Plugin/build/libs/AegisAuth.jar --title "AegisAuth $version" --notes "Automated build from GitHub Actions."
+            gh release create "$version" Plugin/build/libs/AegisAuth.jar --target "$GITHUB_SHA" --title "AegisAuth $version" --notes "Automated build from GitHub Actions."
           fi
