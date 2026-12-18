@@ -9,7 +9,6 @@ repositories {
 
 dependencies {
     implementation("com.grack:nanojson:1.7")
-    compileOnly("com.github.johnrengelman:shadow:8.1.1")
 }
 
 gradlePlugin {
