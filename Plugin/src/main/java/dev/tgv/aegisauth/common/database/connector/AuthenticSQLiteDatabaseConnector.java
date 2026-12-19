@@ -31,6 +31,9 @@ public class AuthenticSQLiteDatabaseConnector extends AuthenticDatabaseConnector
         hikariConfig.setPoolName("AegisAuth SQLite Pool");
         hikariConfig.setDriverClassName("org.sqlite.JDBC");
         hikariConfig.setMaxLifetime(60000);
+        // The default keepalive (2 min) is >= maxLifetime, which makes Hikari log a warning and disable it;
+        // keepalive is pointless for a local file database anyway, so disable it explicitly
+        hikariConfig.setKeepaliveTime(0);
         hikariConfig.addDataSourceProperty("cachePrepStmts", "true");
         hikariConfig.addDataSourceProperty("prepStmtCacheSize", "250");
         hikariConfig.addDataSourceProperty("prepStmtCacheSqlLimit", "2048");

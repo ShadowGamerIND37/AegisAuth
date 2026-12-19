@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.Optional;
+import java.util.UUID;
 
 import static dev.tgv.aegisauth.common.config.ConfigurationKeys.*;
 
@@ -98,6 +99,12 @@ public class AuthenticServerHandler<P, S> implements ServerHandler<P, S> {
     }
 
     public S chooseLobbyServerInternal(@Nullable User user, P player, boolean remember, Boolean fallback) {
+        var handle = plugin.getPlatformHandle();
+        return chooseLobbyServer(user, player, handle.getUUIDForPlayer(player), handle.getUsernameForPlayer(player), handle.getPlayersVirtualHost(player), remember, fallback);
+    }
+
+    @Override
+    public S chooseLobbyServer(@Nullable User user, @Nullable P player, UUID id, @Nullable String name, @Nullable String virtualHost, boolean remember, @Nullable Boolean fallback) {
         if (user != null && remember && plugin.getConfiguration().get(REMEMBER_LAST_SERVER)) {
             var last = user.getLastServer();
 
@@ -120,11 +127,9 @@ public class AuthenticServerHandler<P, S> implements ServerHandler<P, S> {
 
         if (event.getServer() != null) return event.getServer();
 
-        var virtual = plugin.getPlatformHandle().getPlayersVirtualHost(player);
+        plugin.getLogger().debug("Virtual host for player " + name + ": " + virtualHost);
 
-        plugin.getLogger().debug("Virtual host for player " + plugin.getPlatformHandle().getUsernameForPlayer(player) + ": " + virtual);
-
-        var servers = virtual == null ? lobbyServers.get("root") : lobbyServers.get(virtual);
+        var servers = virtualHost == null ? lobbyServers.get("root") : lobbyServers.get(virtualHost);
 
         if (servers.isEmpty()) servers = lobbyServers.get("root");
 

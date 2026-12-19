@@ -142,7 +142,7 @@ dependencies {
     libby("org.bstats:bstats-bukkit:3.0.2")
 
     //Paper
-    compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     //compileOnly "com.comphenix.protocol:ProtocolLib:5.1.0"
     // 2.11.x adds Minecraft 1.21.11 support; older versions cause "void future" kicks on join
     libby("com.github.retrooper:packetevents-spigot:2.11.2")

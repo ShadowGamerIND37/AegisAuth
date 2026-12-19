@@ -30,7 +30,6 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.spigotmc.event.player.PlayerSpawnLocationEvent;
 import dev.tgv.aegisauth.api.database.User;
 import dev.tgv.aegisauth.common.AuthenticAegisAuth;
 import dev.tgv.aegisauth.common.config.ConfigurationKeys;
@@ -75,9 +74,9 @@ public class PaperListeners extends AuthenticListeners<PaperAegisAuth, Player, W
             .expireAfterWrite(2, TimeUnit.MINUTES)
             .build();
     private final FloodgateHelper floodgateHelper;
-    private final Cache<Player, String> ipCache;
+    private final Cache<UUID, String> ipCache;
     private final Cache<UUID, User> readOnlyUserCache;
-    private final Cache<Player, Location> spawnLocationCache;
+    private final Cache<UUID, Location> spawnLocationCache;
 
     public PaperListeners(PaperAegisAuth plugin) {
         super(plugin);
@@ -97,8 +96,16 @@ public class PaperListeners extends AuthenticListeners<PaperAegisAuth, Player, W
                 .build();
     }
 
-    public Cache<Player, Location> getSpawnLocationCache() {
+    public Cache<UUID, Location> getSpawnLocationCache() {
         return spawnLocationCache;
+    }
+
+    public Cache<UUID, String> getIpCache() {
+        return ipCache;
+    }
+
+    public Cache<UUID, User> getReadOnlyUserCache() {
+        return readOnlyUserCache;
     }
 
     @EventHandler
@@ -108,7 +115,7 @@ public class PaperListeners extends AuthenticListeners<PaperAegisAuth, Player, W
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPostLogin(PlayerLoginEvent event) {
-        ipCache.put(event.getPlayer(), event.getAddress().getHostAddress());
+        ipCache.put(event.getPlayer().getUniqueId(), event.getAddress().getHostAddress());
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -133,39 +140,6 @@ public class PaperListeners extends AuthenticListeners<PaperAegisAuth, Player, W
         event.setPlayerProfile(newProfile);
 
         readOnlyUserCache.put(user.getUuid(), user);
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void chooseWorld(PlayerSpawnLocationEvent event) {
-        var ip = ipCache.getIfPresent(event.getPlayer());
-        if (ip == null) {
-            event.getPlayer().kick(Component.text("Internal error, please try again later."));
-            return;
-        }
-        var world = chooseServer(event.getPlayer(), ip, readOnlyUserCache.getIfPresent(event.getPlayer().getUniqueId()));
-        ipCache.invalidate(event.getPlayer());
-        spawnLocationCache.invalidate(event.getPlayer());
-        if (world.value() == null) {
-            event.getPlayer().kick(plugin.getMessages().getMessage("kick-no-" + (world.key() ? "lobby" : "limbo")));
-        } else {
-            if (event.getPlayer().getHealth() == 0) {
-                //Fixes bug where player is dead when logging in
-                event.getPlayer().setHealth(event.getPlayer().getMaxHealth());
-                var bed = event.getPlayer().getBedSpawnLocation();
-                event.setSpawnLocation(bed == null ? world.value().getSpawnLocation() : bed);
-            }
-            //This is terrible, but should work
-            if (event.getPlayer().hasPlayedBefore() && !plugin.getConfiguration().get(ConfigurationKeys.LIMBO).contains(event.getSpawnLocation().getWorld().getName())) {
-                if (plugin.getConfiguration().get(ConfigurationKeys.LIMBO).contains(world.value().getName())) {
-                    spawnLocationCache.put(event.getPlayer(), event.getSpawnLocation());
-                } else {
-                    return;
-                }
-            }
-
-            event.setSpawnLocation(world.value().getSpawnLocation());
-
-        }
     }
 
     /* Commented out when migrating to PacketEvents
