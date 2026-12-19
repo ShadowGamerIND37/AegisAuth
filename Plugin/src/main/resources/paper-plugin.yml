@@ -1,7 +1,7 @@
-name: "LibreLogin"
-author: "kyngs"
+name: "AegisAuth"
+author: "ShadowGamerIND"
 version: '${version}'
-main: "xyz.kyngs.librelogin.paper.PaperBootstrap"
+main: "dev.tgv.aegisauth.paper.PaperBootstrap"
 api-version: "1.19"
 
 dependencies:

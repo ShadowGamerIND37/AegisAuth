@@ -1,7 +1,7 @@
-name: "LibreLogin"
-author: "kyngs"
+name: "AegisAuth"
+author: "ShadowGamerIND"
 version: '${version}'
-main: "xyz.kyngs.librelogin.bungeecord.BungeeCordBootstrap"
+main: "dev.tgv.aegisauth.bungeecord.BungeeCordBootstrap"
 softDepends:
   - "RedisBungee"
   - "floodgate"

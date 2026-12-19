@@ -5,56 +5,13 @@ plugins {
     id("io.github.goooler.shadow") version "8.1.8"
     id("net.kyori.blossom").version("1.3.1")
     id("java-library")
-    id("xyz.kyngs.libby.plugin").version("1.2.1")
-    id("xyz.kyngs.mcupload.plugin").version("0.3.4")
+    id("xyz.kyngs.libby.plugin")
 }
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
 }
 
-mcupload {
-    file = tasks.shadowJar
-    swallowErrors = true
-    platforms {
-        modrinth {
-            loaders = listOf("paper", "purpur", "bungeecord", "waterfall", "velocity")
-            projectId = "tL0SCXYq"
-            gameVersions = listOf(
-                "1.21.4", "1.21.3", "1.21.2", "1.21.1", "1.21",
-                "1.20.6", "1.20.5", "1.20.4", "1.20.3", "1.20.2", "1.20.1", "1.20",
-                "1.19.4", "1.19.3", "1.19.2", "1.19.1", "1.19",
-                "1.18.2", "1.18.1", "1.18",
-                "1.17.1", "1.17",
-                "1.16.5", "1.16.4", "1.16.3", "1.16.2", "1.16.1", "1.16",
-                "1.15.2", "1.15.1", "1.15",
-                "1.14.4", "1.14.3", "1.14.2", "1.14.1", "1.14",
-                "1.13.2", "1.13.1", "1.13",
-            )
-            token = System.getenv("MODRINTH_TOKEN")
-        }
-        polymart {
-            apiKey = System.getenv("POLYMART_TOKEN")
-            resourceId = "2179"
-        }
-        github {
-            token = System.getenv("GITHUB_TOKEN")
-            repository = "kyngs/LibreLogin"
-        }
-        discord {
-            webhookUrl = System.getenv("DISCORD_WEBHOOK_URL")
-            configureEmbed {
-                setColor(0x0398FC)
-            }
-        }
-    }
-    datasource {
-        file {
-            readmeFile = "README.md"
-            changelogFile = "CHANGELOG.md"
-        }
-    }
-}
 
 repositories {
     // mavenLocal()
@@ -75,7 +32,7 @@ blossom {
 }
 
 tasks.withType<ShadowJar> {
-    archiveFileName.set("LibreLogin.jar")
+    archiveFileName.set("AegisAuth.jar")
 
     dependencies {
         exclude(dependency("org.slf4j:.*:.*"))
@@ -84,20 +41,20 @@ tasks.withType<ShadowJar> {
         exclude(dependency("com.google.protobuf:.*:.*"))
     }
 
-    relocate("co.aikar.acf", "xyz.kyngs.librelogin.lib.acf")
-    relocate("com.github.benmanes.caffeine", "xyz.kyngs.librelogin.lib.caffeine")
-    relocate("com.typesafe.config", "xyz.kyngs.librelogin.lib.hocon")
-    relocate("com.zaxxer.hikari", "xyz.kyngs.librelogin.lib.hikari")
-    relocate("org.mariadb", "xyz.kyngs.librelogin.lib.mariadb")
-    relocate("org.bstats", "xyz.kyngs.librelogin.lib.metrics")
-    relocate("org.intellij", "xyz.kyngs.librelogin.lib.intellij")
-    relocate("org.jetbrains", "xyz.kyngs.librelogin.lib.jetbrains")
-    relocate("io.leangen.geantyref", "xyz.kyngs.librelogin.lib.reflect")
-    relocate("org.spongepowered.configurate", "xyz.kyngs.librelogin.lib.configurate")
-    relocate("net.byteflux.libby", "xyz.kyngs.librelogin.lib.libby")
-    relocate("org.postgresql", "xyz.kyngs.librelogin.lib.postgresql")
-    relocate("com.github.retrooper.packetevents", "xyz.kyngs.librelogin.lib.packetevents.api")
-    relocate("io.github.retrooper.packetevents", "xyz.kyngs.librelogin.lib.packetevents.platform")
+    relocate("co.aikar.acf", "dev.tgv.aegisauth.lib.acf")
+    relocate("com.github.benmanes.caffeine", "dev.tgv.aegisauth.lib.caffeine")
+    relocate("com.typesafe.config", "dev.tgv.aegisauth.lib.hocon")
+    relocate("com.zaxxer.hikari", "dev.tgv.aegisauth.lib.hikari")
+    relocate("org.mariadb", "dev.tgv.aegisauth.lib.mariadb")
+    relocate("org.bstats", "dev.tgv.aegisauth.lib.metrics")
+    relocate("org.intellij", "dev.tgv.aegisauth.lib.intellij")
+    relocate("org.jetbrains", "dev.tgv.aegisauth.lib.jetbrains")
+    relocate("io.leangen.geantyref", "dev.tgv.aegisauth.lib.reflect")
+    relocate("org.spongepowered.configurate", "dev.tgv.aegisauth.lib.configurate")
+    relocate("net.byteflux.libby", "dev.tgv.aegisauth.lib.libby")
+    relocate("org.postgresql", "dev.tgv.aegisauth.lib.postgresql")
+    relocate("com.github.retrooper.packetevents", "dev.tgv.aegisauth.lib.packetevents.api")
+    relocate("io.github.retrooper.packetevents", "dev.tgv.aegisauth.lib.packetevents.platform")
 }
 
 java {
@@ -175,7 +132,7 @@ dependencies {
     compileOnly("net.luckperms:api:5.4")
 
     //Bungeecord
-    compileOnly("net.md-5:bungeecord-api:1.21-R0.1-SNAPSHOT")
+    compileOnly("net.md-5:bungeecord-api:1.21-R0.1")
     compileOnly("com.github.ProxioDev.ValioBungee:RedisBungee-Bungee:0.12.5")
     libby("net.kyori:adventure-platform-bungeecord:4.1.2")
 
