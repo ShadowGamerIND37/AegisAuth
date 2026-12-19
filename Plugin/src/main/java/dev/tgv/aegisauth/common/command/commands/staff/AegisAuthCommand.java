@@ -33,7 +33,7 @@ import java.util.concurrent.CompletionStage;
 import static dev.tgv.aegisauth.common.AuthenticAegisAuth.DATE_TIME_FORMATTER;
 import static dev.tgv.aegisauth.common.AuthenticAegisAuth.GSON;
 
-@CommandAlias("aegisauth|librelogin")
+@CommandAlias("aegisauth")
 public class AegisAuthCommand<P> extends StaffCommand<P> {
 
     public AegisAuthCommand(AuthenticAegisAuth<P, ?> plugin) {

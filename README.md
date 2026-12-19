@@ -53,7 +53,7 @@ Every push is compiled by GitHub Actions, so the jar attached to the latest rele
 
 ## Upgrading from LibreLogin
 
-Existing installations are migrated automatically: the data folder, the configuration and messages are renamed on the first startup, and the database table is renamed in place without data loss. Note that permission nodes were renamed from `librelogin.*`/`librepremium.*` to `aegisauth.*` — update your permissions accordingly. The staff command is now `/aegisauth` (`/librelogin` still works as an alias).
+Existing installations are migrated automatically: the data folder, the configuration and messages are renamed on the first startup, and the database table is renamed in place without data loss. Note that permission nodes were renamed from `librelogin.*`/`librepremium.*` to `aegisauth.*` — update your permissions accordingly. The staff command is now `/aegisauth`.
 
 ## References
 
