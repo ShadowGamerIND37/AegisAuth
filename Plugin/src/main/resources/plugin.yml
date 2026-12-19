@@ -1,7 +1,7 @@
 name: "AegisAuth"
-author: "ShadowGamerIND37"
+author: "ShadowGamerIND"
 version: '${version}'
-main: "xyz.kyngs.aegisauth.paper.PaperBootstrap"
+main: "dev.tgv.aegisauth.paper.PaperBootstrap"
 api-version: 1.13
 
 softdepend:

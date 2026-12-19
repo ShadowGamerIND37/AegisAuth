@@ -1,7 +1,7 @@
 name: "AegisAuth"
-author: "ShadowGamerIND37"
+author: "ShadowGamerIND"
 version: '${version}'
-main: "xyz.kyngs.aegisauth.bungeecord.BungeeCordBootstrap"
+main: "dev.tgv.aegisauth.bungeecord.BungeeCordBootstrap"
 softDepends:
   - "RedisBungee"
   - "floodgate"
