@@ -79,14 +79,19 @@ libby {
 
 configurations.all {
     // I hate this, but it needs to be done as bungeecord does not support newer versions of adventure, and packetevents includes it
-    resolutionStrategy {
-        force("net.kyori:adventure-text-minimessage:4.14.0")
-        force("net.kyori:adventure-text-serializer-gson:4.14.0")
-        force("net.kyori:adventure-text-serializer-legacy:4.14.0")
-        force("net.kyori:adventure-text-serializer-json:4.14.0")
-        force("net.kyori:adventure-api:4.14.0")
-        force("net.kyori:adventure-nbt:4.14.0")
-        force("net.kyori:adventure-key:4.14.0")
+    // The compile classpath is exempt: paper-api's API surface references newer adventure classes
+    // (e.g. PlayerHeadObjectContents), so compiling must resolve the newer adventure. The forces
+    // still apply to everything that feeds runtime/libby resolution, keeping BungeeCord parity.
+    if (name != "compileClasspath" && name != "javadocClasspath") {
+        resolutionStrategy {
+            force("net.kyori:adventure-text-minimessage:4.14.0")
+            force("net.kyori:adventure-text-serializer-gson:4.14.0")
+            force("net.kyori:adventure-text-serializer-legacy:4.14.0")
+            force("net.kyori:adventure-text-serializer-json:4.14.0")
+            force("net.kyori:adventure-api:4.14.0")
+            force("net.kyori:adventure-nbt:4.14.0")
+            force("net.kyori:adventure-key:4.14.0")
+        }
     }
 }
 
