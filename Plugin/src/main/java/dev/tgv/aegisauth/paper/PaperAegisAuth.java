@@ -158,6 +158,13 @@ public class PaperAegisAuth extends AuthenticAegisAuth<Player, World> {
 
         Bukkit.getPluginManager().registerEvents(listeners, bootstrap);
         Bukkit.getPluginManager().registerEvents(new Blockers(this), bootstrap);
+        try {
+            // Paper 1.21.9+: use the async event (the sync one is deprecated and warns)
+            Class.forName("io.papermc.paper.event.player.AsyncPlayerSpawnLocationEvent");
+            Bukkit.getPluginManager().registerEvents(new AsyncSpawnLocationListener(this, listeners), bootstrap);
+        } catch (ClassNotFoundException e) {
+            Bukkit.getPluginManager().registerEvents(new SpawnLocationListener(this, listeners), bootstrap);
+        }
         PacketEvents.getAPI().getEventManager().registerListener(new PacketListener(listeners));
 
         started = true;
@@ -167,7 +174,7 @@ public class PaperAegisAuth extends AuthenticAegisAuth<Player, World> {
     public void authorize(Player player, User user, Audience audience) {
         try {
 
-            var location = listeners.getSpawnLocationCache().getIfPresent(player);
+            var location = listeners.getSpawnLocationCache().getIfPresent(player.getUniqueId());
 
             if (location == null) {
                 var world = getServerHandler().chooseLobbyServer(user, player, true, false);
@@ -179,7 +186,7 @@ public class PaperAegisAuth extends AuthenticAegisAuth<Player, World> {
 
                 location = world.getSpawnLocation();
             } else {
-                listeners.getSpawnLocationCache().invalidate(player);
+                listeners.getSpawnLocationCache().invalidate(player.getUniqueId());
             }
 
             var finalLocation = location;

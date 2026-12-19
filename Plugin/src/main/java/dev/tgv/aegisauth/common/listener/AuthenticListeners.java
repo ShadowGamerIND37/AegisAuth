@@ -24,6 +24,7 @@ import java.net.InetAddress;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.UUID;
 import java.util.regex.Pattern;
 
 public class AuthenticListeners<Plugin extends AuthenticAegisAuth<P, S>, P, S> {
@@ -270,8 +271,17 @@ public class AuthenticListeners<Plugin extends AuthenticAegisAuth<P, S>, P, S> {
         return user;
     }
 
-    protected BiHolder<Boolean, S> chooseServer(P player, @Nullable String ip, @Nullable User user) {
+    public BiHolder<Boolean, S> chooseServer(P player, @Nullable String ip, @Nullable User user) {
         var id = platformHandle.getUUIDForPlayer(player);
+
+        if (ip == null) {
+            ip = platformHandle.getIP(player);
+        }
+
+        return chooseServer(player, id, platformHandle.getUsernameForPlayer(player), platformHandle.getPlayersVirtualHost(player), ip, user);
+    }
+
+    public BiHolder<Boolean, S> chooseServer(@Nullable P player, UUID id, @Nullable String name, @Nullable String virtualHost, @Nullable String ip, @Nullable User user) {
         var fromFloodgate = plugin.fromFloodgate(id);
 
         var sessionTime = Duration.ofSeconds(plugin.getConfiguration().get(ConfigurationKeys.SESSION_TIMEOUT));
@@ -282,12 +292,8 @@ public class AuthenticListeners<Plugin extends AuthenticAegisAuth<P, S>, P, S> {
             user = plugin.getDatabaseProvider().getByUUID(id);
         }
 
-        if (ip == null) {
-            ip = platformHandle.getIP(player);
-        }
-
         if (fromFloodgate || user.autoLoginEnabled() || (sessionTime != null && user.getLastAuthentication() != null && ip.equals(user.getIp()) && user.getLastAuthentication().toLocalDateTime().plus(sessionTime).isAfter(LocalDateTime.now()))) {
-            return new BiHolder<>(true, plugin.getServerHandler().chooseLobbyServer(user, player, true, false));
+            return new BiHolder<>(true, plugin.getServerHandler().chooseLobbyServer(user, player, id, name, virtualHost, true, false));
         } else {
             return new BiHolder<>(false, plugin.getServerHandler().chooseLimboServer(user, player));
         }

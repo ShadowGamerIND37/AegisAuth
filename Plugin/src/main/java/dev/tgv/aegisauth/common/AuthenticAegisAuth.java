@@ -70,6 +70,7 @@ import dev.tgv.aegisauth.common.util.CancellableTask;
 import dev.tgv.aegisauth.common.util.GeneralUtil;
 
 import java.io.*;
+import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -674,6 +675,15 @@ public abstract class AuthenticAegisAuth<P, S> implements AegisAuthPlugin<P, S> 
             var connection = new URL("https://api.github.com/repos/ShadowGamerIND37/AegisAuth/releases").openConnection();
 
             connection.setRequestProperty("User-Agent", "AegisAuth");
+
+            if (connection instanceof HttpURLConnection http) {
+                var status = http.getResponseCode();
+                if (status == 403 || status == 429) {
+                    // Shared server IPs often exhaust GitHub's unauthenticated rate limit
+                    logger.info("Could not check for updates: GitHub API rate limit reached (HTTP %d). Will try again on next start.".formatted(status));
+                    return;
+                }
+            }
 
             var in = connection.getInputStream();
 

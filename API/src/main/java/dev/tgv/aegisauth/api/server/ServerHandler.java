@@ -12,6 +12,7 @@ import dev.tgv.aegisauth.api.database.User;
 import dev.tgv.aegisauth.api.event.exception.EventCancelledException;
 
 import java.util.Collection;
+import java.util.UUID;
 
 /**
  * An interface which manages lobby and limbo servers.
@@ -41,6 +42,22 @@ public interface ServerHandler<P, S> {
      * @return An optimal lobby server, or null if there are no lobby servers
      */
     S chooseLobbyServer(@Nullable User user, P player, boolean remember, boolean fallback) throws EventCancelledException;
+
+    /**
+     * Chooses an optimal lobby server using pre-resolved player identity, for callers
+     * that do not have a live player instance (e.g. Paper's configuration phase).
+     *
+     * @param user        The user of the player, or null if the player is from bedrock
+     * @param player      The player we're choosing the server for, or null if unavailable
+     * @param id          The player's UUID
+     * @param name        The player's username, or null if unavailable
+     * @param virtualHost The player's virtual host, or null if unavailable
+     * @param remember    Whether to respect the remember last server option
+     * @param fallback    Whether to select fallback server or not, or null if not applicable
+     * @throws EventCancelledException If lobby choose event is cancelled
+     * @return An optimal lobby server, or null if there are no lobby servers
+     */
+    S chooseLobbyServer(@Nullable User user, @Nullable P player, UUID id, @Nullable String name, @Nullable String virtualHost, boolean remember, @Nullable Boolean fallback) throws EventCancelledException;
 
     /**
      * Chooses an optimal lobby server to connect the player to. Usually the one with the lowest player count.
