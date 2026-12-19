@@ -149,7 +149,6 @@ dependencies {
     //Paper
     compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
     //compileOnly "com.comphenix.protocol:ProtocolLib:5.1.0"
-    // 2.11.x adds Minecraft 1.21.11 support; older versions cause "void future" kicks on join
     // Needs 1.21.11 (2.11.0+) and 26.x client protocol support (2.14.0+) for ViaVersion-translated joins
     libby("com.github.retrooper:packetevents-spigot:2.15.1")
     compileOnly("io.netty:netty-transport:4.1.108.Final")
