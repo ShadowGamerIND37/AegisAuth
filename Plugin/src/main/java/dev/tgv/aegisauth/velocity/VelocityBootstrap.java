@@ -32,7 +32,7 @@ import java.util.concurrent.Executors;
         id = "aegisauth",
         name = "AegisAuth",
         version = "@version@",
-        authors = {"kyngs", "ShadowGamerIND"},
+        authors = "ShadowGamerIND",
         dependencies = {
                 @Dependency(id = "floodgate", optional = true),
                 @Dependency(id = "luckperms", optional = true),
