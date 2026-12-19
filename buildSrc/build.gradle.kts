@@ -8,7 +8,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.grack:nanojson:1.7")
+    implementation("com.grack:nanojson:1.10")
 }
 
 gradlePlugin {
