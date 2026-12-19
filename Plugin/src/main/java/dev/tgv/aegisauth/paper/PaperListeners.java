@@ -28,7 +28,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import dev.tgv.aegisauth.api.database.User;
 import dev.tgv.aegisauth.common.AuthenticAegisAuth;
@@ -113,11 +112,6 @@ public class PaperListeners extends AuthenticListeners<PaperAegisAuth, Player, W
         GeneralUtil.runAsync(() -> onPlayerDisconnect(event.getPlayer()));
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onPostLogin(PlayerLoginEvent event) {
-        ipCache.put(event.getPlayer().getUniqueId(), event.getAddress().getHostAddress());
-    }
-
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
         var data = readOnlyUserCache.getIfPresent(event.getPlayer().getUniqueId());
@@ -131,13 +125,22 @@ public class PaperListeners extends AuthenticListeners<PaperAegisAuth, Player, W
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
-        if (plugin.fromFloodgate(event.getName())) return;
+        // The join IP is captured here (same connection socket as the old PlayerLoginEvent listener)
+        // so Paper does not need the HorriblePlayerLoginEventHack, which disables its
+        // re-configuration APIs. It is keyed by the final profile UUID - what the spawn location
+        // listeners resolve players by.
+        if (plugin.fromFloodgate(event.getName())) {
+            ipCache.put(event.getUniqueId(), event.getAddress().getHostAddress());
+            return;
+        }
 
         var user = plugin.getDatabaseProvider().getByName(event.getName());
 
         var newProfile = Bukkit.createProfileExact(user.getUuid(), event.getName());
 
         event.setPlayerProfile(newProfile);
+
+        ipCache.put(user.getUuid(), event.getAddress().getHostAddress());
 
         readOnlyUserCache.put(user.getUuid(), user);
     }
