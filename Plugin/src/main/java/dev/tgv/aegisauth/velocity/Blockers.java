@@ -52,7 +52,14 @@ public class Blockers {
 
     @Subscribe(order = PostOrder.FIRST)
     public void onServerConnect(ServerPreConnectEvent event) {
-        if (authorizationProvider.isAwaiting2FA(event.getPlayer())) {
+        var player = event.getPlayer();
+        // Parity with the BungeeCord blocker: unauthorized players may only be moved
+        // by the initial proxy join (no current server yet), never by plugins/fallbacks.
+        if (!authorizationProvider.isAuthorized(player) && player.getCurrentServer().isPresent()) {
+            event.setResult(ServerPreConnectEvent.ServerResult.denied());
+            return;
+        }
+        if (authorizationProvider.isAwaiting2FA(player)) {
             if (!configuration.get(ConfigurationKeys.LIMBO).contains(event.getOriginalServer().getServerInfo().getName())) {
                 event.setResult(ServerPreConnectEvent.ServerResult.denied());
             }

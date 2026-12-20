@@ -210,8 +210,8 @@ public class AegisAuthCommand<P> extends StaffCommand<P> {
             audience.sendMessage(getMessage("info-user",
                     "%uuid%", user.getUuid().toString(),
                     "%premium_uuid%", user.getPremiumUUID() == null ? "N/A" : user.getPremiumUUID().toString(),
-                    "%last_seen%", DATE_TIME_FORMATTER.format(user.getLastSeen().toLocalDateTime()),
-                    "%joined%", DATE_TIME_FORMATTER.format(user.getJoinDate().toLocalDateTime()),
+                    "%last_seen%", user.getLastSeen() == null ? "N/A" : DATE_TIME_FORMATTER.format(user.getLastSeen().toLocalDateTime()),
+                    "%joined%", user.getJoinDate() == null ? "N/A" : DATE_TIME_FORMATTER.format(user.getJoinDate().toLocalDateTime()),
                     "%2fa%", user.getSecret() != null ? "Enabled" : "Disabled",
                     "%email%", user.getEmail() == null ? "N/A" : user.getEmail(),
                     "%ip%", user.getIp() == null ? "N/A" : user.getIp(),
@@ -506,7 +506,7 @@ public class AegisAuthCommand<P> extends StaffCommand<P> {
             for (var alt : alts) {
                 audience.sendMessage(getMessage("info-alts-entry",
                         "%name%", alt.getLastNickname(),
-                        "%last_seen%", DATE_TIME_FORMATTER.format(user.getLastSeen().toLocalDateTime())
+                        "%last_seen%", alt.getLastSeen() == null ? "N/A" : DATE_TIME_FORMATTER.format(alt.getLastSeen().toLocalDateTime())
                 ));
             }
         });

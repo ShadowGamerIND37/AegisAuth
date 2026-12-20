@@ -12,7 +12,6 @@ import dev.tgv.aegisauth.api.event.EventType;
 import dev.tgv.aegisauth.common.AuthenticHandler;
 import dev.tgv.aegisauth.common.AuthenticAegisAuth;
 
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,7 +28,7 @@ public class AuthenticEventProvider<P, S> extends AuthenticHandler<P, S> impleme
 
     @Override
     public <E extends Event<P, S>> Consumer<E> subscribe(EventType<P, S, E> type, Consumer<E> handler) {
-        listeners.computeIfAbsent(type, x -> new HashSet<>()).add((Consumer<Event<P, S>>) handler);
+        listeners.computeIfAbsent(type, x -> ConcurrentHashMap.<Consumer<Event<P, S>>>newKeySet()).add((Consumer<Event<P, S>>) handler);
         return handler;
     }
 

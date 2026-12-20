@@ -17,7 +17,7 @@ import java.security.SecureRandom;
 public class MessageDigestCryptoProvider implements CryptoProvider {
 
     private final SecureRandom random;
-    private final MessageDigest sha256;
+    private final String mdAlgorithm;
     private final String identifier;
 
     public MessageDigestCryptoProvider(String identifier) {
@@ -26,11 +26,13 @@ public class MessageDigestCryptoProvider implements CryptoProvider {
 
     public MessageDigestCryptoProvider(String identifier, String md) {
         this.identifier = identifier;
+        this.mdAlgorithm = md;
 
         random = new SecureRandom();
 
         try {
-            sha256 = MessageDigest.getInstance(md);
+            // Validate the algorithm eagerly so a bad name still fails fast at registration
+            MessageDigest.getInstance(md);
         } catch (NoSuchAlgorithmException e) {
             throw new RuntimeException(e);
         }
@@ -44,7 +46,13 @@ public class MessageDigestCryptoProvider implements CryptoProvider {
 
     protected String plainHash(String input) {
         byte[] inputBytes = input.getBytes();
-        byte[] hashedBytes = this.sha256.digest(inputBytes);
+        byte[] hashedBytes;
+        try {
+            // MessageDigest instances are not thread-safe and logins hash concurrently
+            hashedBytes = MessageDigest.getInstance(mdAlgorithm).digest(inputBytes);
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
+        }
         return String.format("%064x", new BigInteger(1, hashedBytes));
     }
 

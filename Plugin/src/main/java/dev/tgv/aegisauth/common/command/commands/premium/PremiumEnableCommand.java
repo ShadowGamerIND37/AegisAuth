@@ -31,6 +31,10 @@ public class PremiumEnableCommand<P> extends PremiumCommand<P> {
             var user = getUser(player);
             checkCracked(user);
 
+            if (!user.isRegistered()) {
+                throw new InvalidCommandArgument(getMessage("error-not-registered"));
+            }
+
             var hashed = user.getHashedPassword();
             var crypto = getCrypto(hashed);
 

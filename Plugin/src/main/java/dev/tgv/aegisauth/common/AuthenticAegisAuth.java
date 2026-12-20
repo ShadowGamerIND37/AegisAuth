@@ -10,6 +10,7 @@ import co.aikar.commands.CommandIssuer;
 import co.aikar.commands.CommandManager;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
+import com.google.common.collect.Multimaps;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -123,7 +124,9 @@ public abstract class AuthenticAegisAuth<P, S> implements AegisAuthPlugin<P, S> 
         databaseConnectors = new ConcurrentHashMap<>();
         platformHandle = providePlatformHandle();
         forbiddenPasswords = new HashSet<>();
-        cancelOnExit = HashMultimap.create();
+        // Concurrent: tasks are registered from async command/login flows while quit
+        // handlers remove them from another async thread.
+        cancelOnExit = Multimaps.synchronizedSetMultimap(HashMultimap.create());
     }
 
     public Map<Class<?>, DatabaseConnectorRegistration<?, ?>> getDatabaseConnectors() {
@@ -181,7 +184,7 @@ public abstract class AuthenticAegisAuth<P, S> implements AegisAuthPlugin<P, S> 
             return false;
         }
 
-        var upper = password.toUpperCase();
+        var upper = password.toUpperCase(Locale.ROOT);
 
         return !forbiddenPasswords.contains(upper);
     }
@@ -653,7 +656,7 @@ public abstract class AuthenticAegisAuth<P, S> implements AegisAuthPlugin<P, S> 
             } catch (IOException e) {
                 e.printStackTrace();
                 logger.warn("Failed to download forbidden passwords list, using template instead");
-                Files.copy(getResourceAsStream("forbidden-passwords-template.txt"), file.toPath());
+                Files.copy(getResourceAsStream("forbidden-passwords-template.txt"), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
         }
 
