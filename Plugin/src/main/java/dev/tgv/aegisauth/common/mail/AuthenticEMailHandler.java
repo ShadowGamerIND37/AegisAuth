@@ -40,7 +40,7 @@ public class AuthenticEMailHandler implements EmailHandler {
             switch (port) {
                 case 465 -> {
                     mail.setSslSmtpPort(String.valueOf(port));
-                    mail.setSSLOnConnect(false);
+                    mail.setSSLOnConnect(true);
                 }
                 case 587 -> {
                     mail.setStartTLSEnabled(true);
@@ -54,8 +54,14 @@ public class AuthenticEMailHandler implements EmailHandler {
             }
 
             mail.setHtmlMsg(content);
-            Thread.currentThread().setContextClassLoader(getClass().getClassLoader());
-            mail.send();
+            var previousClassLoader = Thread.currentThread().getContextClassLoader();
+            try {
+                Thread.currentThread().setContextClassLoader(getClass().getClassLoader());
+                mail.send();
+            } finally {
+                // Restore so pooled threads don't keep referencing the plugin classloader
+                Thread.currentThread().setContextClassLoader(previousClassLoader);
+            }
         } catch (EmailException e) {
             throw new RuntimeException(e);
         }

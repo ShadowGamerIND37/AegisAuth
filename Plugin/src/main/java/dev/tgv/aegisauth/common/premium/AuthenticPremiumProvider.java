@@ -241,6 +241,8 @@ public class AuthenticPremiumProvider implements PremiumProvider {
         try {
             plugin.reportMainThread();
             var connection = (HttpURLConnection) new URL("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid.toString()).openConnection();
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
 
             return switch (connection.getResponseCode()) {
                 case 429 ->

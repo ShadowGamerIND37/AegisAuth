@@ -251,6 +251,7 @@ public class PaperListeners extends AuthenticListeners<PaperAegisAuth, Player, W
 
             if (!verifyNonce(packet, data.publicKey(), expectedToken)) {
                 kickPlayer("Invalid nonce", user);
+                return;
             }
 
             //Verify session
